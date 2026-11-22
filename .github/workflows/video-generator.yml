@@ -1,4 +1,4 @@
-name: VidiJoy Video Test
+name: VidiJoy Christmas Video
 
 'on':
   workflow_dispatch:
@@ -8,31 +8,64 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Generate and check video
+      - name: Generate Christmas video
         env:
           SHOTSTACK_API_KEY: ${{ secrets.SHOTSTACK_API_KEY }}
         run: |
           cat > video.json <<'EOF'
           {
             "timeline": {
+              "background": "#123B2A",
               "tracks": [
                 {
                   "clips": [
                     {
                       "asset": {
                         "type": "rich-text",
-                        "text": "WELCOME TO VIDIJOY",
+                        "text": "CRACIUN FERICIT!",
                         "font": {
                           "family": "Montserrat",
-                          "color": "#ffffff",
-                          "size": 32
+                          "color": "#FFD700",
+                          "size": 48
                         },
                         "align": {
                           "horizontal": "center"
                         }
                       },
                       "start": 0,
-                      "length": 5
+                      "length": 4
+                    },
+                    {
+                      "asset": {
+                        "type": "rich-text",
+                        "text": "Salut! Eu sunt Mos Craciun!",
+                        "font": {
+                          "family": "Montserrat",
+                          "color": "#FFFFFF",
+                          "size": 32
+                        },
+                        "align": {
+                          "horizontal": "center"
+                        }
+                      },
+                      "start": 4,
+                      "length": 4
+                    },
+                    {
+                      "asset": {
+                        "type": "rich-text",
+                        "text": "Pregatesc daruri si surprize pentru tine!",
+                        "font": {
+                          "family": "Montserrat",
+                          "color": "#FFD700",
+                          "size": 28
+                        },
+                        "align": {
+                          "horizontal": "center"
+                        }
+                      },
+                      "start": 8,
+                      "length": 4
                     }
                   ]
                 }
@@ -48,11 +81,11 @@ jobs:
           }
           EOF
 
-          echo "Sending video to Shotstack..."
+          echo "Sending Christmas video to Shotstack..."
 
           response=$(curl --fail-with-body --silent --show-error \
             --request POST \
-            --url https://api.shotstack.io/edit/stage/render \
+            --url "https://api.shotstack.io/edit/stage/render" \
             --header "Content-Type: application/json" \
             --header "x-api-key: ${SHOTSTACK_API_KEY}" \
             --data @video.json)
@@ -81,7 +114,7 @@ jobs:
             echo "Check $i - Render status: $status"
 
             if [ "$status" = "done" ]; then
-              echo "VIDEO READY!"
+              echo "CHRISTMAS VIDEO READY!"
               echo "$result" | jq -r '.response.url'
               exit 0
             fi
