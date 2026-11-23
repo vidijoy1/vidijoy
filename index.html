@@ -3,154 +3,407 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VidiJoy - Personalized Video Greetings</title>
+
+<title>VidiJoy Christmas - Personalized Santa Videos</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#101426;
- color:white;
+* {
+    box-sizing: border-box;
 }
-header{
- text-align:center;
- padding:35px 15px;
- background:linear-gradient(135deg,#7028e4,#e83e9b);
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #071c18;
+    color: white;
 }
-header h1{font-size:38px;margin:0}
-header p{font-size:17px}
-.container{
- max-width:650px;
- margin:25px auto;
- padding:20px;
+
+header {
+    text-align: center;
+    padding: 45px 20px;
+    background: linear-gradient(135deg, #0b432f, #176b45);
+    border-bottom: 3px solid #d6ae45;
 }
-.card{
- background:#202943;
- padding:25px;
- border-radius:18px;
+
+.logo {
+    font-size: 38px;
+    font-weight: bold;
+    color: #ffd76a;
 }
-h2{text-align:center}
-label{
- display:block;
- margin-top:18px;
- margin-bottom:8px;
+
+header h1 {
+    font-size: 32px;
+    margin: 18px 0 10px;
 }
-input,textarea,select{
- width:100%;
- padding:14px;
- border:0;
- border-radius:9px;
- font-size:16px;
+
+header p {
+    font-size: 17px;
+    line-height: 1.6;
+    max-width: 550px;
+    margin: auto;
 }
-button{
- width:100%;
- padding:16px;
- margin-top:22px;
- border:0;
- border-radius:10px;
- background:#e83e9b;
- color:white;
- font-size:18px;
- font-weight:bold;
+
+.hero {
+    text-align: center;
+    padding: 35px 20px;
+    background: linear-gradient(180deg, #123e30, #071c18);
 }
-button:active{background:#7028e4}
-#preview{
- display:flex;
- flex-wrap:wrap;
- gap:10px;
- margin-top:15px;
+
+.hero .santa {
+    font-size: 85px;
 }
-#preview img{
- width:90px;
- height:90px;
- object-fit:cover;
- border-radius:10px;
+
+.hero h2 {
+    color: #ffd76a;
+    font-size: 27px;
 }
-footer{
- text-align:center;
- padding:25px;
- color:#aaa;
+
+.hero p {
+    line-height: 1.7;
+    color: #e5e5e5;
+    max-width: 550px;
+    margin: auto;
+}
+
+.container {
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.card {
+    background: #17352d;
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid #b89642;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+h2 {
+    text-align: center;
+    color: #ffd76a;
+}
+
+.subtitle {
+    text-align: center;
+    color: #ddd;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #b89642;
+    border-radius: 9px;
+    font-size: 16px;
+    background: #fff;
+    color: #222;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input[type="file"] {
+    background: #fff;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #e3bd53, #ffdc78);
+    color: #17352d;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+#preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+#preview img {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #d6ae45;
+}
+
+#result {
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 20px;
+    color: #ffd76a;
+}
+
+.features {
+    text-align: center;
+    padding: 30px 15px;
+    line-height: 2;
+    color: #eee;
+}
+
+.features h2 {
+    color: #ffd76a;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #04120f;
+    color: #bbb;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.small {
+    font-size: 13px;
+    color: #ccc;
+    line-height: 1.5;
 }
 </style>
 </head>
-<body>
-<header>
-<h1>VidiJoy ❤️</h1>
-<p>Create beautiful personalized video greetings</p>
-</header>
-<div class="container">
-<div class="card">
-<h2>Create your video greeting</h2>
-<label>Your name</label>
-<input id="name" placeholder="Enter your name">
-<label>Recipient's name</label>
-<input id="recipient" placeholder="Who is the greeting for?">
-<label>Your personal message</label>
-<textarea id="message" rows="3"
-placeholder="Write your special message..."></textarea>
-<label>Choose an occasion</label>
-<select id="occasion">
-<option>Birthday</option>
-<option>Anniversary</option>
-<option>Wedding</option>
-<option>Love</option>
-<option>Christmas</option>
-<option>Congratulations</option>
-</select>
-<label>Choose a video template</label>
-<select id="template">
-<option>Romantic</option>
-<option>Elegant</option>
-<option>Celebration</option>
-<option>Family</option>
-<option>Luxury</option>
-<option>Surprise</option>
-</select>
-<label>Upload your photos (3-5 recommended)</label>
-<input type="file" id="photos" accept="image/*" multiple>
-<div id="preview"></div>
-<button onclick="generate()">Create my greeting ❤️</button>
-<p id="result" style="text-align:center"></p>
-</div>
-</div>
-<footer>
-© 2026 VidiJoy - Make every moment special ❤️
-</footer>
-<script>
-const photos=document.getElementById("photos");
 
-photos.addEventListener("change",function(){
- const preview=document.getElementById("preview");
- preview.innerHTML="";
- Array.from(this.files).forEach(file=>{
-  if(!file.type.startsWith("image/"))return;
-  const img=document.createElement("img");
-  img.src=URL.createObjectURL(file);
-  preview.appendChild(img);
- });
+<body>
+
+<header>
+    <div class="logo">VidiJoy ❤️</div>
+    <h1>A Magical Christmas Greeting!</h1>
+    <p>
+        A special Christmas video from Santa Claus,
+        created especially for your child.
+    </p>
+</header>
+
+<section class="hero">
+
+    <div class="santa">🎅</div>
+
+    <h2>A Personal Message from Santa!</h2>
+
+    <p>
+        Imagine your child watching Santa Claus
+        speaking directly to them, mentioning their name,
+        hobbies and special achievements.
+        A magical Christmas surprise they will never forget!
+    </p>
+
+</section>
+
+<div class="container">
+
+<div class="card">
+
+    <h2>Create Your Christmas Video 🎄</h2>
+
+    <p class="subtitle">
+        Complete the details below to personalize
+        your child's Christmas greeting.
+    </p>
+
+    <form id="orderForm">
+
+        <label>Your name (Parent)</label>
+        <input
+            type="text"
+            id="parentName"
+            placeholder="Enter your name"
+            required
+        >
+
+        <label>Child's first name</label>
+        <input
+            type="text"
+            id="childName"
+            placeholder="Enter child's name"
+            required
+        >
+
+        <label>Child's age</label>
+        <select id="age" required>
+            <option value="">Choose age</option>
+            <option>1 year</option>
+            <option>2 years</option>
+            <option>3 years</option>
+            <option>4 years</option>
+            <option>5 years</option>
+            <option>6 years</option>
+            <option>7 years</option>
+            <option>8 years</option>
+            <option>9 years</option>
+            <option>10 years</option>
+            <option>11 years</option>
+            <option>12 years</option>
+            <option>13 years</option>
+            <option>14 years</option>
+        </select>
+
+        <label>What does your child love?</label>
+        <textarea
+            id="hobbies"
+            rows="3"
+            placeholder="For example: football, dancing, drawing, animals, music..."
+            required
+        ></textarea>
+
+        <label>Choose video language</label>
+        <select id="language" required>
+            <option value="Romanian">Romanian</option>
+            <option value="English">English</option>
+            <option value="Russian">Russian</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Spanish">Spanish</option>
+            <option value="Italian">Italian</option>
+        </select>
+
+        <label>Special message from parents</label>
+        <textarea
+            id="message"
+            rows="4"
+            placeholder="Write something special that Santa could mention..."
+            required
+        ></textarea>
+
+        <label>Upload child's photos (optional)</label>
+
+        <input
+            type="file"
+            id="photos"
+            accept="image/*"
+            multiple
+        >
+
+        <p class="small">
+            You can upload a few photos to help personalize
+            the Christmas experience. Photo upload will be
+            connected to the order system in a later stage.
+        </p>
+
+        <div id="preview"></div>
+
+        <label>
+            <input
+                type="checkbox"
+                id="consent"
+                required
+                style="width:auto"
+            >
+            I am the parent or legal guardian and consent
+            to the use of the submitted information for
+            preparing this greeting.
+        </label>
+
+        <button type="submit">
+            Create My Christmas Greeting 🎁
+        </button>
+
+    </form>
+
+    <p id="result"></p>
+
+</div>
+</div>
+
+<section class="features">
+
+    <h2>Make This Christmas Magical!</h2>
+
+    🎅 Santa Claus speaks directly to your child.<br>
+    🎄 A magical Lapland Christmas atmosphere.<br>
+    🎁 Personalized messages and surprises.<br>
+    ❤️ A special memory for the whole family.
+
+</section>
+
+<footer>
+    © 2026 VidiJoy - Personalized Video Greetings
+    <br>
+    Making Christmas dreams come true ❤️
+</footer>
+
+<script>
+
+const photos = document.getElementById("photos");
+
+photos.addEventListener("change", function() {
+
+    const preview = document.getElementById("preview");
+
+    preview.innerHTML = "";
+
+    Array.from(this.files).forEach(file => {
+
+        if (!file.type.startsWith("image/")) return;
+
+        const img = document.createElement("img");
+
+        img.src = URL.createObjectURL(file);
+
+        preview.appendChild(img);
+
+    });
+
 });
 
-function generate(){
- const name=document.getElementById("name").value;
- const recipient=document.getElementById("recipient").value;
- const message=document.getElementById("message").value;
- const files=photos.files;
+document.getElementById("orderForm")
+.addEventListener("submit", function(event) {
 
- if(!name||!recipient||!message){
-  alert("Please complete all fields!");
-  return;
- }
+    event.preventDefault();
 
- if(files.length<1){
-  alert("Please upload at least one photo!");
-  return;
- }
+    const order = {
 
- document.getElementById("result").innerText=
- "Thank you! Your greeting details are ready. Video generation will be activated in the next development stage. ❤️";
-}
+        parentName:
+            document.getElementById("parentName").value,
+
+        childName:
+            document.getElementById("childName").value,
+
+        age:
+            document.getElementById("age").value,
+
+        hobbies:
+            document.getElementById("hobbies").value,
+
+        language:
+            document.getElementById("language").value,
+
+        message:
+            document.getElementById("message").value,
+
+        photos:
+            photos.files.length
+
+    };
+
+    document.getElementById("result").innerText =
+        "Thank you, " + order.parentName +
+        "! Your Christmas greeting details have been prepared. " +
+        "Video generation will be connected in the next development stage. 🎅";
+
+    console.log("VidiJoy Christmas order:", order);
+
+});
+
 </script>
- <script src="video-generator.js"></script>
-</body>
 
+</body>
 </html>
