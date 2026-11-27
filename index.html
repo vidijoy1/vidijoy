@@ -1,5 +1,6 @@
+
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,7 +50,7 @@ header p {
     background: linear-gradient(180deg, #123e30, #071c18);
 }
 
-.hero .santa {
+.santa {
     font-size: 85px;
 }
 
@@ -103,7 +104,7 @@ input, textarea, select {
     border: 1px solid #b89642;
     border-radius: 9px;
     font-size: 16px;
-    background: #fff;
+    background: white;
     color: #222;
 }
 
@@ -112,7 +113,21 @@ textarea {
 }
 
 input[type="file"] {
-    background: #fff;
+    background: white;
+}
+
+.consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: normal;
+    line-height: 1.5;
+}
+
+.consent-label input {
+    width: auto;
+    margin-top: 3px;
+    flex-shrink: 0;
 }
 
 button {
@@ -128,8 +143,9 @@ button {
     cursor: pointer;
 }
 
-button:active {
-    transform: scale(0.98);
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 #preview {
@@ -179,6 +195,16 @@ footer {
     color: #ccc;
     line-height: 1.5;
 }
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 26px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
 </style>
 </head>
 
@@ -194,7 +220,6 @@ footer {
 </header>
 
 <section class="hero">
-
     <div class="santa">🎅</div>
 
     <h2>A Personal Message from Santa!</h2>
@@ -205,11 +230,9 @@ footer {
         hobbies and special achievements.
         A magical Christmas surprise they will never forget!
     </p>
-
 </section>
 
 <div class="container">
-
 <div class="card">
 
     <h2>Create Your Christmas Video 🎄</h2>
@@ -221,23 +244,25 @@ footer {
 
     <form id="orderForm">
 
-        <label>Your name (Parent)</label>
+        <label for="parentName">Your name (Parent)</label>
         <input
             type="text"
             id="parentName"
+            maxlength="100"
             placeholder="Enter your name"
             required
         >
 
-        <label>Child's first name</label>
+        <label for="childName">Child's first name</label>
         <input
             type="text"
             id="childName"
+            maxlength="60"
             placeholder="Enter child's name"
             required
         >
 
-        <label>Child's age</label>
+        <label for="age">Child's age</label>
         <select id="age" required>
             <option value="">Choose age</option>
             <option>1 year</option>
@@ -256,15 +281,16 @@ footer {
             <option>14 years</option>
         </select>
 
-        <label>What does your child love?</label>
+        <label for="hobbies">What does your child love?</label>
         <textarea
             id="hobbies"
             rows="3"
+            maxlength="1000"
             placeholder="For example: football, dancing, drawing, animals, music..."
             required
         ></textarea>
 
-        <label>Choose video language</label>
+        <label for="language">Choose video language</label>
         <select id="language" required>
             <option value="Romanian">Romanian</option>
             <option value="English">English</option>
@@ -275,50 +301,51 @@ footer {
             <option value="Italian">Italian</option>
         </select>
 
-        <label>Special message from parents</label>
+        <label for="message">Special message from parents</label>
         <textarea
             id="message"
             rows="4"
+            maxlength="1500"
             placeholder="Write something special that Santa could mention..."
             required
         ></textarea>
 
-        <label>Upload child's photos (optional)</label>
+        <label for="photos">Upload child's photos (optional)</label>
 
         <input
             type="file"
             id="photos"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             multiple
         >
 
         <p class="small">
-            You can upload a few photos to help personalize
-            the Christmas experience. Photo upload will be
-            connected to the order system in a later stage.
+            Photos can be previewed here. Secure photo uploading
+            will be added in a later development stage.
         </p>
 
         <div id="preview"></div>
 
-        <label>
+        <label class="consent-label">
             <input
                 type="checkbox"
                 id="consent"
                 required
-                style="width:auto"
             >
-            I am the parent or legal guardian and consent
-            to the use of the submitted information for
-            preparing this greeting.
+            <span>
+                I am the parent or legal guardian and consent
+                to the use of the submitted information for
+                preparing this greeting.
+            </span>
         </label>
 
-        <button type="submit">
+        <button type="submit" id="submitButton">
             Create My Christmas Greeting 🎁
         </button>
 
     </form>
 
-    <p id="result"></p>
+    <p id="result" role="status" aria-live="polite"></p>
 
 </div>
 </div>
@@ -342,64 +369,117 @@ footer {
 
 <script>
 
+const API_URL =
+"https://vidijoy-orders.racovet-mihail.workers.dev";
+
+const form = document.getElementById("orderForm");
 const photos = document.getElementById("photos");
+const preview = document.getElementById("preview");
+const result = document.getElementById("result");
+const submitButton = document.getElementById("submitButton");
+
+let previewUrls = [];
 
 photos.addEventListener("change", function() {
 
-    const preview = document.getElementById("preview");
-
+    previewUrls.forEach(url => URL.revokeObjectURL(url));
+    previewUrls = [];
     preview.innerHTML = "";
 
-    Array.from(this.files).forEach(file => {
+    const files = Array.from(this.files);
+
+    if (files.length > 5) {
+        result.innerText = "Please select no more than 5 photos.";
+        this.value = "";
+        return;
+    }
+
+    result.innerText = "";
+
+    files.forEach(file => {
 
         if (!file.type.startsWith("image/")) return;
 
         const img = document.createElement("img");
+        const url = URL.createObjectURL(file);
 
-        img.src = URL.createObjectURL(file);
+        previewUrls.push(url);
+        img.src = url;
+        img.alt = "Photo preview";
 
         preview.appendChild(img);
-
     });
 
 });
 
-document.getElementById("orderForm")
-.addEventListener("submit", function(event) {
+form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
+    if (!form.reportValidity()) return;
+
     const order = {
-
-        parentName:
-            document.getElementById("parentName").value,
-
-        childName:
-            document.getElementById("childName").value,
-
-        age:
-            document.getElementById("age").value,
-
-        hobbies:
-            document.getElementById("hobbies").value,
-
-        language:
-            document.getElementById("language").value,
-
-        message:
-            document.getElementById("message").value,
-
-        photos:
-            photos.files.length
-
+        parentName: document.getElementById("parentName").value.trim(),
+        childName: document.getElementById("childName").value.trim(),
+        age: document.getElementById("age").value,
+        hobbies: document.getElementById("hobbies").value.trim(),
+        language: document.getElementById("language").value,
+        message: document.getElementById("message").value.trim(),
+        photos: photos.files.length,
+        consent: document.getElementById("consent").checked
     };
 
-    document.getElementById("result").innerText =
-        "Thank you, " + order.parentName +
-        "! Your Christmas greeting details have been prepared. " +
-        "Video generation will be connected in the next development stage. 🎅";
+    if (!order.consent) {
+        result.innerText = "Parental consent is required.";
+        return;
+    }
 
-    console.log("VidiJoy Christmas order:", order);
+    submitButton.disabled = true;
+    submitButton.innerText = "Sending your order...";
+    result.innerText = "Please wait... 🎄";
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(order)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Order could not be sent."
+            );
+        }
+
+        result.innerText =
+            "Thank you, " + order.parentName +
+            "! Your Christmas greeting order was received successfully! 🎅";
+
+        form.reset();
+
+        previewUrls.forEach(url => URL.revokeObjectURL(url));
+        previewUrls = [];
+        preview.innerHTML = "";
+
+    } catch (error) {
+
+        console.error("VidiJoy connection error:", error);
+
+        result.innerText =
+            "Sorry! We could not send your order. Please try again.";
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.innerText =
+            "Create My Christmas Greeting 🎁";
+
+    }
 
 });
 
