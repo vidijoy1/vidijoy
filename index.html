@@ -278,7 +278,7 @@ footer {
             <option value="Italian">Italian</option>
         </select>
 
-        <p class="small">Each child will have a personal moment in one shared family video. Secure photo uploading will be added in a later development stage.</p>
+        <p class="small">Each child will have a personal moment in one shared family video. Photos are used only to prepare your family greeting and are automatically deleted after 30 days.</p>
 
         <label class="consent-label">
             <input
@@ -288,7 +288,7 @@ footer {
             >
             <span>
                 I am the parent or legal guardian and consent
-                to the use of the submitted information for
+                to the use of the submitted information and uploaded photos for
                 preparing this greeting.
             </span>
         </label>
@@ -338,7 +338,7 @@ function createChild(index) {
         '<label for="age' + index + '">Age</label><select id="age' + index + '" class="child-age" required><option value="">Choose age</option>' + ages + '</select>' +
         '<label for="hobbies' + index + '">Hobbies and interests</label><textarea id="hobbies' + index + '" class="child-hobbies" rows="3" maxlength="1000" required placeholder="For example: football, art, music..."></textarea>' +
         '<label for="message' + index + '">Special achievements and message from parents</label><textarea id="message' + index + '" class="child-message" rows="3" maxlength="1500" required placeholder="What should Santa mention?"></textarea>' +
-        '<label for="photos' + index + '">Preview photos (optional)</label><input type="file" id="photos' + index + '" accept="image/jpeg,image/png,image/webp" multiple><p class="small">Local preview only. Photos are not uploaded yet.</p><div class="photo-preview"></div>';
+        '<label for="photos' + index + '">Upload photos (optional)</label><input type="file" id="photos' + index + '" accept="image/jpeg,image/png,image/webp" multiple><p class="small">Select up to 5 JPG, PNG or WebP photos. They are compressed before upload and stored privately for up to 30 days.</p><div class="photo-preview"></div>';
     const photos = card.querySelector('input[type="file"]');
     const preview = card.querySelector('.photo-preview');
     card.previewUrls = [];
@@ -363,6 +363,28 @@ function createChild(index) {
         }
     });
     return card;
+}
+async function compressPhoto(file) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) throw new Error('Choose JPG, PNG or WebP files up to 10 MB.');
+    const url = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        for (let attempt = 0; attempt < 8; attempt++) {
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const encoded = canvas.toDataURL('image/jpeg', Math.max(0.45, 0.88 - attempt * 0.07));
+            if (encoded.length <= 270000) return encoded;
+            if (attempt >= 2) { canvas.width = Math.max(1, Math.round(canvas.width * 0.8)); canvas.height = Math.max(1, Math.round(canvas.height * 0.8)); }
+        }
+        throw new Error('This photo could not be compressed. Please choose a smaller image.');
+    } finally { URL.revokeObjectURL(url); }
 }
 function syncChildren() {
     const count = Number(childCount.value);
@@ -390,19 +412,30 @@ form.addEventListener('submit', async event => {
         }))
     };
     if (!order.consent) { result.textContent = 'Parental consent is required.'; return; }
+    const controls = Array.from(form.querySelectorAll('input,select,textarea'));
+    controls.forEach(control => control.disabled = true);
     submitButton.disabled = true;
     submitButton.textContent = 'Sending your order...';
     result.textContent = 'Please wait... 🎄';
     try {
+        const cards = Array.from(childrenContainer.children);
+        for (let i = 0; i < cards.length; i++) {
+            const files = Array.from(cards[i].querySelector('input[type="file"]').files);
+            if (files.length > 5) throw new Error('Please choose up to 5 photos per child.');
+            order.children[i].photos = [];
+            for (const file of files) order.children[i].photos.push(await compressPhoto(file));
+        }
+        const expectedPhotos = order.children.reduce((sum, child) => sum + child.photos.length, 0);
         const response = await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(order) });
         const data = await response.json();
-        if (!response.ok || !data.success || data.childCount !== order.children.length) throw new Error('Order was not confirmed.');
-        result.textContent = 'Thank you, ' + order.parentName + '! Your family order for ' + data.childCount + (data.childCount === 1 ? ' child' : ' children') + ' was received. Order ID: ' + data.orderId;
+        if (!response.ok || !data.success || data.childCount !== order.children.length || data.photoCount !== expectedPhotos) throw new Error(data.message || 'Order was not confirmed.');
+        result.textContent = 'Thank you, ' + order.parentName + '! Your family order for ' + data.childCount + (data.childCount === 1 ? ' child' : ' children') + ' was received with ' + data.photoCount + ' photo(s). Order ID: ' + data.orderId;
         Array.from(childrenContainer.children).forEach(card => card.clearPreview());
         form.reset(); syncChildren();
     } catch (error) {
-        result.textContent = 'Sorry! We could not confirm your order. Please try again.';
+        result.textContent = error.message || 'Sorry! We could not confirm your order. Please try again.';
     } finally {
+        controls.forEach(control => control.disabled = false);
         submitButton.disabled = false; submitButton.textContent = 'Create My Christmas Greeting 🎁';
     }
 });
