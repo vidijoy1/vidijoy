@@ -205,6 +205,11 @@ footer {
         padding: 18px;
     }
 }
+
+.child-card { border: 1px solid #b89642; border-radius: 12px; padding: 16px; margin-top: 20px; }
+.child-card legend { color: #ffd76a; font-weight: bold; padding: 0 8px; }
+.photo-preview { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.photo-preview img { width: 85px; height: 85px; object-fit: cover; border-radius: 10px; border: 2px solid #d6ae45; }
 </style>
 </head>
 
@@ -215,7 +220,7 @@ footer {
     <h1>A Magical Christmas Greeting!</h1>
     <p>
         A special Christmas video from Santa Claus,
-        created especially for your child.
+        created especially for your family.
     </p>
 </header>
 
@@ -239,7 +244,7 @@ footer {
 
     <p class="subtitle">
         Complete the details below to personalize
-        your child's Christmas greeting.
+        your family's Christmas greeting.
     </p>
 
     <form id="orderForm">
@@ -253,42 +258,14 @@ footer {
             required
         >
 
-        <label for="childName">Child's first name</label>
-        <input
-            type="text"
-            id="childName"
-            maxlength="60"
-            placeholder="Enter child's name"
-            required
-        >
-
-        <label for="age">Child's age</label>
-        <select id="age" required>
-            <option value="">Choose age</option>
-            <option>1 year</option>
-            <option>2 years</option>
-            <option>3 years</option>
-            <option>4 years</option>
-            <option>5 years</option>
-            <option>6 years</option>
-            <option>7 years</option>
-            <option>8 years</option>
-            <option>9 years</option>
-            <option>10 years</option>
-            <option>11 years</option>
-            <option>12 years</option>
-            <option>13 years</option>
-            <option>14 years</option>
+        <label for="childCount">How many children?</label>
+        <select id="childCount" required>
+            <option value="1">1 child</option>
+            <option value="2">2 children</option>
+            <option value="3">3 children</option>
+            <option value="4">4 children</option>
         </select>
-
-        <label for="hobbies">What does your child love?</label>
-        <textarea
-            id="hobbies"
-            rows="3"
-            maxlength="1000"
-            placeholder="For example: football, dancing, drawing, animals, music..."
-            required
-        ></textarea>
+        <div id="children"></div>
 
         <label for="language">Choose video language</label>
         <select id="language" required>
@@ -301,30 +278,7 @@ footer {
             <option value="Italian">Italian</option>
         </select>
 
-        <label for="message">Special message from parents</label>
-        <textarea
-            id="message"
-            rows="4"
-            maxlength="1500"
-            placeholder="Write something special that Santa could mention..."
-            required
-        ></textarea>
-
-        <label for="photos">Upload child's photos (optional)</label>
-
-        <input
-            type="file"
-            id="photos"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-        >
-
-        <p class="small">
-            Photos can be previewed here. Secure photo uploading
-            will be added in a later development stage.
-        </p>
-
-        <div id="preview"></div>
+        <p class="small">Each child will have a personal moment in one shared family video. Secure photo uploading will be added in a later development stage.</p>
 
         <label class="consent-label">
             <input
@@ -368,121 +322,90 @@ footer {
 </footer>
 
 <script>
-
-const API_URL =
-"https://vidijoy-orders.racovet-mihail.workers.dev";
-
+const API_URL = "https://vidijoy-orders.racovet-mihail.workers.dev";
 const form = document.getElementById("orderForm");
-const photos = document.getElementById("photos");
-const preview = document.getElementById("preview");
+const childrenContainer = document.getElementById("children");
+const childCount = document.getElementById("childCount");
 const result = document.getElementById("result");
 const submitButton = document.getElementById("submitButton");
 
-let previewUrls = [];
-
-photos.addEventListener("change", function() {
-
-    previewUrls.forEach(url => URL.revokeObjectURL(url));
-    previewUrls = [];
-    preview.innerHTML = "";
-
-    const files = Array.from(this.files);
-
-    if (files.length > 5) {
-        result.innerText = "Please select no more than 5 photos.";
-        this.value = "";
-        return;
+function createChild(index) {
+    const card = document.createElement("fieldset");
+    card.className = "child-card";
+    const ages = Array.from({ length: 14 }, (_, i) => "<option>" + (i + 1) + (i === 0 ? " year" : " years") + "</option>").join("");
+    card.innerHTML = '<legend>Child ' + index + '</legend>' +
+        '<label for="childName' + index + '">First name</label><input id="childName' + index + '" class="child-name" maxlength="60" required placeholder="Enter first name">' +
+        '<label for="age' + index + '">Age</label><select id="age' + index + '" class="child-age" required><option value="">Choose age</option>' + ages + '</select>' +
+        '<label for="hobbies' + index + '">Hobbies and interests</label><textarea id="hobbies' + index + '" class="child-hobbies" rows="3" maxlength="1000" required placeholder="For example: football, art, music..."></textarea>' +
+        '<label for="message' + index + '">Special achievements and message from parents</label><textarea id="message' + index + '" class="child-message" rows="3" maxlength="1500" required placeholder="What should Santa mention?"></textarea>' +
+        '<label for="photos' + index + '">Preview photos (optional)</label><input type="file" id="photos' + index + '" accept="image/jpeg,image/png,image/webp" multiple><p class="small">Local preview only. Photos are not uploaded yet.</p><div class="photo-preview"></div>';
+    const photos = card.querySelector('input[type="file"]');
+    const preview = card.querySelector('.photo-preview');
+    card.previewUrls = [];
+    function clearPreview() {
+        card.previewUrls.forEach(url => URL.revokeObjectURL(url));
+        card.previewUrls = [];
+        preview.replaceChildren();
     }
-
-    result.innerText = "";
-
-    files.forEach(file => {
-
-        if (!file.type.startsWith("image/")) return;
-
-        const img = document.createElement("img");
-        const url = URL.createObjectURL(file);
-
-        previewUrls.push(url);
-        img.src = url;
-        img.alt = "Photo preview";
-
-        preview.appendChild(img);
-    });
-
-});
-
-form.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    const order = {
-        parentName: document.getElementById("parentName").value.trim(),
-        childName: document.getElementById("childName").value.trim(),
-        age: document.getElementById("age").value,
-        hobbies: document.getElementById("hobbies").value.trim(),
-        language: document.getElementById("language").value,
-        message: document.getElementById("message").value.trim(),
-        photos: photos.files.length,
-        consent: document.getElementById("consent").checked
-    };
-
-    if (!order.consent) {
-        result.innerText = "Parental consent is required.";
-        return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.innerText = "Sending your order...";
-    result.innerText = "Please wait... 🎄";
-
-    try {
-
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(order)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.message || "Order could not be sent."
-            );
+    card.clearPreview = clearPreview;
+    photos.addEventListener('change', () => {
+        clearPreview();
+        const files = Array.from(photos.files);
+        if (files.length > 5) { result.textContent = 'Please select no more than 5 photos per child.'; photos.value = ''; return; }
+        result.textContent = '';
+        for (const file of files) {
+            if (!['image/jpeg','image/png','image/webp'].includes(file.type)) continue;
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.alt = 'Photo preview';
+            card.previewUrls.push(img.src);
+            preview.append(img);
         }
-
-        result.innerText =
-            "Thank you, " + order.parentName +
-            "! Your Christmas greeting order was received successfully! 🎅";
-
-        form.reset();
-
-        previewUrls.forEach(url => URL.revokeObjectURL(url));
-        previewUrls = [];
-        preview.innerHTML = "";
-
-    } catch (error) {
-
-        console.error("VidiJoy connection error:", error);
-
-        result.innerText =
-            "Sorry! We could not send your order. Please try again.";
-
-    } finally {
-
-        submitButton.disabled = false;
-        submitButton.innerText =
-            "Create My Christmas Greeting 🎁";
-
+    });
+    return card;
+}
+function syncChildren() {
+    const count = Number(childCount.value);
+    while (childrenContainer.children.length > count) {
+        const last = childrenContainer.lastElementChild;
+        last.clearPreview(); last.remove();
     }
+    while (childrenContainer.children.length < count) childrenContainer.append(createChild(childrenContainer.children.length + 1));
+}
+childCount.addEventListener('change', syncChildren);
+syncChildren();
 
+form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const order = {
+        parentName: document.getElementById('parentName').value.trim(),
+        language: document.getElementById('language').value,
+        consent: document.getElementById('consent').checked,
+        children: Array.from(childrenContainer.children, card => ({
+            childName: card.querySelector('.child-name').value.trim(),
+            age: card.querySelector('.child-age').value,
+            hobbies: card.querySelector('.child-hobbies').value.trim(),
+            message: card.querySelector('.child-message').value.trim()
+        }))
+    };
+    if (!order.consent) { result.textContent = 'Parental consent is required.'; return; }
+    submitButton.disabled = true;
+    submitButton.textContent = 'Sending your order...';
+    result.textContent = 'Please wait... 🎄';
+    try {
+        const response = await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(order) });
+        const data = await response.json();
+        if (!response.ok || !data.success || data.childCount !== order.children.length) throw new Error('Order was not confirmed.');
+        result.textContent = 'Thank you, ' + order.parentName + '! Your family order for ' + data.childCount + (data.childCount === 1 ? ' child' : ' children') + ' was received. Order ID: ' + data.orderId;
+        Array.from(childrenContainer.children).forEach(card => card.clearPreview());
+        form.reset(); syncChildren();
+    } catch (error) {
+        result.textContent = 'Sorry! We could not confirm your order. Please try again.';
+    } finally {
+        submitButton.disabled = false; submitButton.textContent = 'Create My Christmas Greeting 🎁';
+    }
 });
-
 </script>
 
 </body>
